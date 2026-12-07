@@ -1,7 +1,6 @@
 import { DashboardShell } from '@/components/dashboard-shell';
 import { formatDateCn, isWeekend, todayInShanghai } from '@/lib/date';
-import { loadEvents, loadReport, loadReportsForWeek } from '@/lib/data/report-store';
-import { buildWeeklyReport } from '@/lib/data/weekly';
+import { loadEvents, loadReport } from '@/lib/data/report-store';
 
 /**
  * 首页 —— 只呈现「今天」
@@ -17,8 +16,6 @@ export default async function Home() {
   const dateLabel = formatDateCn(today);
 
   const [reportOutcome, eventOutcome] = await Promise.all([loadReport(today), loadEvents(today)]);
-  const weekReports = await loadReportsForWeek(today);
-  const weekly = buildWeeklyReport(today, weekReports);
 
   return (
     <DashboardShell
@@ -26,7 +23,6 @@ export default async function Home() {
       report={reportOutcome.data}
       reportIssues={reportOutcome.issues}
       reportFile={reportOutcome.file}
-      weekly={weekly}
       events={eventOutcome.data ?? []}
       eventsFile={eventOutcome.file}
       eventIssues={eventOutcome.issues}

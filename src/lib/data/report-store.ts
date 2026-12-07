@@ -2,7 +2,7 @@
  * 数据读取层 —— 看板唯一的"数据入口"
  *
  * 设计原则：
- *   1. 页面只认「今天」，因此只需要按日期读单个文件，不做全量扫描（周报除外）；
+ *   1. 页面只认「今天」，因此只需要按日期读单个文件，不做全量扫描；
  *   2. 文件缺失或结构非法时不抛错，返回 issues 供页面渲染引导式空态；
  *   3. 只用 Node 内置 fs，不依赖数据库，投资者把 JSON 放对位置即生效。
  *
@@ -14,7 +14,7 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import type { DailyEvent, ReportData } from '@/lib/types';
-import { isoWeekOf, shiftDate } from '@/lib/date';
+import { shiftDate } from '@/lib/date';
 
 export const DATA_ROOT = path.join(process.cwd(), 'data');
 export const REPORT_DIR = path.join(DATA_ROOT, 'reports');
@@ -177,7 +177,7 @@ export async function loadEvents(date: string): Promise<LoadOutcome<DailyEvent[]
   return { data: events, issues, file: relative, exists: true };
 }
 
-/** 列出已有日报日期（升序），用于周报聚合 */
+/** 列出已有日报日期（升序），供采集脚本与排查用 */
 export async function listReportDates(): Promise<string[]> {
   try {
     const files = await fs.readdir(REPORT_DIR);
@@ -188,24 +188,6 @@ export async function listReportDates(): Promise<string[]> {
   } catch {
     return [];
   }
-}
-
-/** 读取指定日期所在 ISO 周内的全部日报（周一至周日），升序 */
-export async function loadReportsForWeek(date: string): Promise<ReportData[]> {
-  const { start, end } = isoWeekOf(date);
-  const dates = (await listReportDates()).filter((d) => d >= start && d <= end);
-  const reports = await Promise.all(dates.map((d) => loadReport(d)));
-  return reports.map((r) => r.data).filter((r): r is ReportData => r !== null);
-}
-
-/** 周报的展示区间标签，例如 11/3-11/9 */
-export function weekRangeLabel(date: string): string {
-  const { start, end } = isoWeekOf(date);
-  const fmt = (d: string) => {
-    const [, m, day] = d.split('-');
-    return `${Number(m)}/${Number(day)}`;
-  };
-  return `${fmt(start)}-${fmt(end)}`;
 }
 
 /** 上一交易日（跳过周末，不含节假日）——供"上一份数据"提示使用 */

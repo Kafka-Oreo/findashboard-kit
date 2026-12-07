@@ -48,14 +48,14 @@ function TocItemButton({ item, activeId, onClick }: { item: TocItem; activeId: s
       onClick={handleClick}
       className={`relative block w-full text-left px-2 py-1.5 rounded-md text-[11px] transition-all duration-200 ${
         isActive
-          ? 'bg-accent text-warning font-medium border-l-2 border-warning shadow-[0_0_8px_rgba(245,158,11,0.15)]'
+          ? 'bg-primary/12 text-primary font-medium border-l-2 border-primary'
           : 'text-muted-foreground hover:text-foreground hover:bg-accent/50 border-l-2 border-transparent'
       } ${isClicking ? 'bg-accent' : ''}`}
       style={{ transition: 'all 0.15s ease-out' }}
     >
       {/* Active indicator dot */}
       {isActive && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-warning rounded-r-full shadow-[0_0_6px_rgba(245,158,11,0.5)]" />
+        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-primary rounded-r-full" />
       )}
 
       <span className="relative z-10">{item.label}</span>

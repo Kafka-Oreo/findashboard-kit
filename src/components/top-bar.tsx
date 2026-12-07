@@ -3,17 +3,16 @@
 import { dashboardConfig } from '@/config/dashboard.config';
 import type { DateLabel } from '@/lib/date';
 import type { ExportFormat } from '@/hooks/use-export-report';
+import { ExternalLink } from 'lucide-react';
 import { ThemeToggle } from './theme-toggle';
 import { Toolbox } from './toolbox';
 
-export type DashboardView = 'report' | 'weekly' | 'events';
+export type DashboardView = 'report' | 'events';
 
 interface TopBarProps {
   dateLabel: DateLabel;
   /** 今日日报是否已就绪 */
   hasReport: boolean;
-  /** 本周是否已有可聚合的日报 */
-  hasWeekly: boolean;
   view: DashboardView;
   onViewChange: (view: DashboardView) => void;
   onExport?: (format: ExportFormat) => void;
@@ -22,7 +21,6 @@ interface TopBarProps {
 
 const VIEW_ITEMS: Array<{ key: DashboardView; label: string }> = [
   { key: 'report', label: '今日日报' },
-  { key: 'weekly', label: '本周' },
   { key: 'events', label: '今日事件' },
 ];
 
@@ -33,17 +31,12 @@ const VIEW_ITEMS: Array<{ key: DashboardView; label: string }> = [
 export function TopBar({
   dateLabel,
   hasReport,
-  hasWeekly,
   view,
   onViewChange,
   onExport,
   isExporting = false,
 }: TopBarProps) {
-  // 日报视图始终可点：没有数据时它承载引导式空态，是最有用的那一屏
-  const isDisabled = (key: DashboardView) => (key === 'weekly' ? !hasWeekly : false);
-
   const items = VIEW_ITEMS.filter((item) => {
-    if (item.key === 'weekly') return dashboardConfig.features.weeklyReports;
     if (item.key === 'events') return dashboardConfig.features.eventsCalendar;
     return true;
   });
@@ -51,44 +44,26 @@ export function TopBar({
   return (
     <div className="sticky top-0 z-30 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-6 py-3">
-        {/* 左：视图切换 + 外部链接 */}
+        {/* 左：视图切换（仅页面视图，不含外链） */}
         <div className="flex min-w-0 items-center gap-2">
           <div className="flex items-center overflow-hidden rounded-full border border-border bg-card">
             {items.map((item, index) => {
-              const disabled = isDisabled(item.key);
               const active = view === item.key;
               return (
                 <button
                   key={item.key}
-                  onClick={() => !disabled && onViewChange(item.key)}
-                  disabled={disabled}
-                  title={disabled ? (item.key === 'weekly' ? '本周还没有日报数据' : '今日数据尚未配置') : undefined}
+                  onClick={() => onViewChange(item.key)}
+                  title={item.key === 'report' && !hasReport ? '今日数据尚未配置' : undefined}
                   className={`px-3 py-1.5 text-[11px] transition-colors ${index > 0 ? 'border-l border-border' : ''} ${
                     active
                       ? 'bg-accent font-medium text-warning'
-                      : disabled
-                        ? 'cursor-not-allowed text-muted-foreground/40'
-                        : 'text-muted-foreground hover:text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   {item.label}
                 </button>
               );
             })}
-          </div>
-
-          <div className="hidden items-center gap-2 lg:flex">
-            {dashboardConfig.nav.externalLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2 py-1.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {link.label}
-              </a>
-            ))}
           </div>
         </div>
 
@@ -106,8 +81,24 @@ export function TopBar({
           </div>
         </div>
 
-        {/* 右：主题 + 导出 */}
+        {/* 右：外部链接 + 主题 + 导出 */}
         <div className="flex items-center gap-2">
+          <div className="hidden items-center gap-3 lg:flex">
+            {dashboardConfig.nav.externalLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title="外部链接，新窗口打开"
+                className="group inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-primary"
+              >
+                {link.label}
+                <ExternalLink className="h-2.5 w-2.5 opacity-60 transition-opacity group-hover:opacity-100" />
+              </a>
+            ))}
+            <span className="h-3 w-px bg-border" aria-hidden />
+          </div>
           <ThemeToggle />
           {onExport && <Toolbox onExport={onExport} isExporting={isExporting} />}
         </div>

@@ -62,7 +62,6 @@
 - **契约**：以 `src/lib/types.ts` 的 `ReportData` 为准，并同步更新 `docs/data-contract.md`。
   读取失败必须返回 issues 交给 `EmptyState` 呈现，不允许抛错白屏。
 - **时区**：一律用 `src/lib/date.ts` 的 `todayInShanghai()`，禁止 `new Date().toISOString()` 切片。
-- **周报**：由 `src/lib/data/weekly.ts` 从本周日报聚合，不写单独的周报 JSON。
 - **站点级定制**：模块开关、站点名、导航链接集中在 `src/config/dashboard.config.ts`，
   不要在组件里散落硬编码。
 

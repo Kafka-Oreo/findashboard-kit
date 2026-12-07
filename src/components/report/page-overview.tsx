@@ -507,15 +507,15 @@ export function PageOverview({ data, marketData, showAll, section, events }: Pro
             </div>
             <div>
               <div className="text-sm text-[#666] dark:text-[#999] mb-1">上涨家数</div>
-              <div className="text-3xl font-bold text-[#f59e0b]">{data.summary?.advance ?? 0}</div>
+              <div className="text-3xl font-bold text-[#dc2626]">{data.summary?.advance ?? 0}</div>
             </div>
             <div>
               <div className="text-sm text-[#666] dark:text-[#999] mb-1">下跌家数</div>
-              <div className="text-3xl font-bold text-[#3b82f6]">{data.summary?.decline ?? 0}</div>
+              <div className="text-3xl font-bold text-[#16a34a]">{data.summary?.decline ?? 0}</div>
             </div>
             <div>
               <div className="text-sm text-[#666] dark:text-[#999] mb-1">成交量</div>
-              <div className="text-3xl font-bold text-[#3b82f6]">{data.summary?.turnover ? `${(data.summary.turnover / 10000).toFixed(1)}万亿` : '—'}</div>
+              <div className="text-3xl font-bold text-[#1f2937] dark:text-[#e5e7eb]">{data.summary?.turnover ? `${(data.summary.turnover / 10000).toFixed(1)}万亿` : '—'}</div>
             </div>
           </div>
 

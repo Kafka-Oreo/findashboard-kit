@@ -21,7 +21,6 @@ interface DashboardShellProps {
   reportIssues: string[];
   /** data/reports/YYYY-MM-DD.json */
   reportFile: string;
-  weekly: ReportData | null;
   events: DailyEvent[];
   eventsFile: string;
   eventIssues: string[];
@@ -79,7 +78,6 @@ export function DashboardShell({
   report,
   reportIssues,
   reportFile,
-  weekly,
   events,
   eventsFile,
   eventIssues,
@@ -107,7 +105,7 @@ export function DashboardShell({
 
   const handleExport = useCallback(
     async (format: 'png' | 'jpg' | 'pdf') => {
-      if (view === 'events' || !(view === 'report' ? report : weekly)) {
+      if (view === 'events' || !report) {
         toast.error('当前页面没有可导出的内容');
         return;
       }
@@ -118,11 +116,10 @@ export function DashboardShell({
         toast.error(err instanceof Error ? err.message : '导出失败，请重试');
       }
     },
-    [exportReport, view, report, weekly],
+    [exportReport, view, report],
   );
 
-  const currentReport = view === 'weekly' ? weekly : report;
-  const isExportable = view !== 'events' && currentReport !== null;
+  const isExportable = view === 'report' && report !== null;
   const showToc = view === 'report' && report !== null;
 
   return (
@@ -130,7 +127,6 @@ export function DashboardShell({
       <TopBar
         dateLabel={dateLabel}
         hasReport={report !== null}
-        hasWeekly={weekly !== null}
         view={view}
         onViewChange={setView}
         onExport={handleExport}
@@ -147,12 +143,6 @@ export function DashboardShell({
               events={events}
               file={eventsFile}
               issues={eventIssues}
-            />
-          ) : view === 'weekly' && !weekly ? (
-            <EmptyState
-              title="本周还没有可聚合的日报"
-              description="周报由本周（周一至周日）的日报自动汇总生成。本周任意一天放入 daily JSON 后，这里就会出现复盘。"
-              file={reportFile}
             />
           ) : view === 'report' && !report ? (
             <EmptyState
@@ -186,12 +176,11 @@ export function DashboardShell({
                 </div>
               </div>
 
-              {currentReport && (
+              {report && (
                 <ReportViewer
-                  key={`${view}-${currentReport.date}`}
-                  data={currentReport}
+                  key={report.date}
+                  data={report}
                   events={events}
-                  aggregate={view === 'weekly'}
                 />
               )}
             </div>

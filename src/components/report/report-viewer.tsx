@@ -79,18 +79,16 @@ function buildMarketDataFromReport(data: ReportData): MarketData {
 interface ReportViewerProps {
   data: ReportData;
   events?: DailyEvent[];
-  /** 聚合视图（周报）：数据来自多日汇总，不应用当日实时接口覆盖 */
-  aggregate?: boolean;
 }
 
-export function ReportViewer({ data, events, aggregate = false }: ReportViewerProps) {
+export function ReportViewer({ data, events }: ReportViewerProps) {
   const [marketData, setMarketData] = useState<MarketData>(defaultMarketData);
 
   useEffect(() => {
     // 从 API 获取统一市场数据（仅当查看今日日报时）；历史日报或接口不可用时用日报静态数据兜底
     async function fetchMarketData() {
-      // 聚合视图与历史日报直接使用文件中的数据，不从 API 获取
-      if (aggregate || data.date !== todayInShanghai()) {
+      // 历史日报直接使用文件中的数据，不从 API 获取
+      if (data.date !== todayInShanghai()) {
         setMarketData(buildMarketDataFromReport(data));
         return;
       }
@@ -145,7 +143,7 @@ export function ReportViewer({ data, events, aggregate = false }: ReportViewerPr
       }
     }
     fetchMarketData();
-  }, [data, aggregate]);
+  }, [data]);
 
   return (
     <div className="space-y-6">

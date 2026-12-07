@@ -4,7 +4,7 @@
  * 克隆模板后从这里开始定制：
  *   - 改站点名 / 导出文件名前缀 / 免责声明
  *   - 增删顶栏外部链接（nav.externalLinks）
- *   - 用 features 开关 AI 投顾、今日事件、本周复盘模块
+ *   - 用 features 开关 AI 投顾、今日事件模块
  *
  * 该文件可被客户端组件直接 import（纯数据，无服务端依赖）。
  */
@@ -34,8 +34,6 @@ export interface DashboardConfig {
     aiAdvisor: boolean;
     /** 今日事件视图（读取 data/events/*.json） */
     eventsCalendar: boolean;
-    /** 本周复盘视图（由本周日报自动聚合） */
-    weeklyReports: boolean;
   };
 }
 
@@ -55,6 +53,5 @@ export const dashboardConfig: DashboardConfig = {
   features: {
     aiAdvisor: true,
     eventsCalendar: true,
-    weeklyReports: true,
   },
 };
