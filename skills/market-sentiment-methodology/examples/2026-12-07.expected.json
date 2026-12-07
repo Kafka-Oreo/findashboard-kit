@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "date": "2026-12-07",
+    "generatedBy": "score.py",
+    "version": "1.0.0",
+    "inputMissing": []
+  },
+  "temperature": {
+    "score": -8.1,
+    "level": "偏冷",
+    "confidence": 1.0,
+    "breakdown": {
+      "breadth": {
+        "score": -41.0,
+        "weight": 25,
+        "contribution": -10.2,
+        "note": "中位数涨幅 -0.82%"
+      },
+      "limitUp": {
+        "score": 2.0,
+        "weight": 20,
+        "contribution": 0.4,
+        "note": "涨停 51 家 = 20 日均值 50 的 1.02 倍"
+      },
+      "broken": {
+        "score": -20.5,
+        "weight": 15,
+        "contribution": -3.1,
+        "note": "炸板率 30.1%（22 炸 / 73 触及涨停）"
+      },
+      "board": {
+        "score": 43.3,
+        "weight": 20,
+        "contribution": 8.7,
+        "note": "最高 5 板、2进3 晋级率 42%"
+      },
+      "limitDown": {
+        "score": -56.7,
+        "weight": 10,
+        "contribution": -5.7,
+        "note": "跌停 15 家、跌幅 >7% 共 85 家"
+      },
+      "volume": {
+        "score": 18.5,
+        "weight": 10,
+        "contribution": 1.9,
+        "note": "成交 17600 亿 = 20 日均值 19800 的 0.89 倍（缩量）"
+      }
+    },
+    "missing": [],
+    "note": null
+  },
+  "temperatureV1": {
+    "score": 24,
+    "breakdown": {
+      "ratio": -13.8,
+      "limitUp": 25.5,
+      "limitDown": -7.5,
+      "board": 20.0
+    }
+  },
+  "momentum": {
+    "value": -38.1,
+    "prev": 30.0,
+    "available": true,
+    "reason": null
+  },
+  "percentile": {
+    "value": null,
+    "window": 4,
+    "available": false,
+    "reason": "历史样本 4 个，少于所需的 20 个交易日"
+  },
+  "phase": {
+    "value": "降温",
+    "available": true,
+    "reason": null
+  },
+  "sectors": [
+    {
+      "name": "机器人",
+      "score": 83.6,
+      "class": "主线",
+      "stage": "发酵",
+      "action": "主线确认，围绕核心股参与",
+      "factors": {
+        "change": 70.0,
+        "share": 100,
+        "flow": 70.4,
+        "streak": 100
+      },
+      "confidence": 1.0,
+      "detail": {
+        "change": 2.1,
+        "limitUpCount": 14.0,
+        "netInflow": 35.2,
+        "streakDays": 3.0,
+        "bias60": -3.2
+      }
+    },
+    {
+      "name": "电力设备",
+      "score": 42.5,
+      "class": "支线",
+      "stage": "发酵",
+      "action": "小仓位跟随，不做核心仓",
+      "factors": {
+        "change": 40.0,
+        "share": 47.1,
+        "flow": 25.6,
+        "streak": 66.7
+      },
+      "confidence": 1.0,
+      "detail": {
+        "change": 1.2,
+        "limitUpCount": 6.0,
+        "netInflow": 12.8,
+        "streakDays": 2.0,
+        "bias60": -1.5
+      }
+    },
+    {
+      "name": "军工",
+      "score": -1.3,
+      "class": "噪音",
+      "stage": "观察",
+      "action": "不参与，等信号",
+      "factors": {
+        "change": -20.0,
+        "share": 7.8,
+        "flow": -10.8,
+        "streak": 33.3
+      },
+      "confidence": 1.0,
+      "detail": {
+        "change": -0.6,
+        "limitUpCount": 1.0,
+        "netInflow": -5.4,
+        "streakDays": 1.0,
+        "bias60": -0.8
+      }
+    },
+    {
+      "name": "半导体",
+      "score": -17.0,
+      "class": "噪音",
+      "stage": "观察",
+      "action": "不参与，等信号",
+      "factors": {
+        "change": -60.0,
+        "share": 23.5,
+        "flow": -44.2,
+        "streak": 33.3
+      },
+      "confidence": 1.0,
+      "detail": {
+        "change": -1.8,
+        "limitUpCount": 3.0,
+        "netInflow": -22.1,
+        "streakDays": 1.0,
+        "bias60": 2.1
+      }
+    },
+    {
+      "name": "算力",
+      "score": -34.6,
+      "class": "噪音",
+      "stage": "退潮",
+      "action": "不参与，等信号",
+      "factors": {
+        "change": -100,
+        "share": 15.7,
+        "flow": -97.2,
+        "streak": 100
+      },
+      "confidence": 1.0,
+      "detail": {
+        "change": -3.1,
+        "limitUpCount": 2.0,
+        "netInflow": -48.6,
+        "streakDays": 4.0,
+        "bias60": 9.4
+      }
+    }
+  ],
+  "verdict": {
+    "signal": "谨慎",
+    "position": 2.0,
+    "action": "只做低吸，不追高",
+    "triggers": [
+      "主线方向：机器人",
+      "情绪降温，任何反弹都先减仓"
+    ],
+    "invalidation": [
+      "温度跌破 10°（正常档下沿）即视为判断失效"
+    ]
+  },
+  "warnings": [
+    "历史分位不可用：历史样本 4 个，少于所需的 20 个交易日。没有分位就无法判断当前温度是罕见还是常态。"
+  ]
+}

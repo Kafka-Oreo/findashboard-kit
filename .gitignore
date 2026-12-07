@@ -79,3 +79,7 @@ data/events/*.json
 
 # ===== 运行时抓取缓存（由 API 路由写入 public/，不入库）=====
 public/**/*.json
+
+# 方法论包的本地采集缓存（逐日累积，不入库）
+skills/market-sentiment-methodology/data/limit-cache.json
+skills/market-sentiment-methodology/data/backtest-result.json

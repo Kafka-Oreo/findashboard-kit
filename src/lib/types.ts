@@ -191,6 +191,23 @@ export interface ReportData {
     limitUp: number;
     limitDown: number;
     limitUpRate: number;
+    // ---- 以下为 v2 温度的增量字段，全部可选；缺失时对应因子剔除并降低置信度 ----
+    /** 炸板家数（触及涨停但未封住）。炸板率是情绪见顶最灵敏的指标 */
+    brokenLimit?: number;
+    /** 跌幅 >7% 的大面股家数。与跌停家数取更差者计入 */
+    bigDropCount?: number;
+    /** 全市场个股涨跌幅中位数（%）。优先于涨跌比，避免权重股掩盖真实赚钱效应 */
+    medianChange?: number;
+    /** 2进3 晋级率（0~1）。比连板高度更能反映接力意愿 */
+    promotion2to3?: number;
+    /** 近 20 个交易日涨停家数均值。缺失时涨停因子退化为绝对家数口径 */
+    limitUpMa20?: number;
+    /** 近 20 个交易日成交额均值（亿元）。缺失时量能因子剔除 */
+    turnoverMa20?: number;
+    /** 前一交易日的 v2 温度，用于计算动量与相位 */
+    prevTemp?: number;
+    /** 近 N 个交易日的 v2 温度序列（升序），用于计算历史分位，至少 20 个 */
+    tempHistory?: number[];
   };
   ladder: LadderStep[];
   sectorDistribution?: SectorDistribution;

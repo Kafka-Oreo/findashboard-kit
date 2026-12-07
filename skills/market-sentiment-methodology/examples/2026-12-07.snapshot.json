@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "date": "2026-12-07",
+    "source": "sample",
+    "note": "样例数据，用于验证 skill 流程与教学演示，非真实行情。真实使用请用 fetch_snapshot.py 取数或填 templates/manual-input.json。",
+    "prevTemp": 30,
+    "missing": []
+  },
+  "breadth": {
+    "advance": 1891,
+    "decline": 3564,
+    "flat": 118,
+    "medianChange": -0.82
+  },
+  "limits": {
+    "limitUp": 51,
+    "limitDown": 15,
+    "brokenLimit": 22,
+    "bigDropCount": 85,
+    "maxBoard": 5,
+    "boardDistribution": { "1": 31, "2": 12, "3": 5, "4": 2, "5": 1 },
+    "promotion2to3": 0.42
+  },
+  "volume": {
+    "turnover": 17600,
+    "turnoverPrev": 21300,
+    "turnoverMa20": 19800
+  },
+  "funds": {
+    "mainNetInflow": -120,
+    "northNetInflow": -18
+  },
+  "indices": [
+    { "name": "上证指数", "code": "000001", "close": 3850.0, "change": 0.12, "ma60Deviation": 0.9 },
+    { "name": "深证成指", "code": "399001", "close": 12650.0, "change": -0.35, "ma60Deviation": -0.4 },
+    { "name": "创业板指", "code": "399006", "close": 2590.0, "change": -0.82, "ma60Deviation": -1.2 }
+  ],
+  "sectors": [
+    { "name": "机器人", "change": 2.1, "netInflow": 35.2, "limitUpCount": 14, "streakDays": 3, "bias60": -3.2 },
+    { "name": "电力设备", "change": 1.2, "netInflow": 12.8, "limitUpCount": 6, "streakDays": 2, "bias60": -1.5 },
+    { "name": "算力", "change": -3.1, "netInflow": -48.6, "limitUpCount": 2, "streakDays": 4, "bias60": 9.4 },
+    { "name": "半导体", "change": -1.8, "netInflow": -22.1, "limitUpCount": 3, "streakDays": 1, "bias60": 2.1 },
+    { "name": "军工", "change": -0.6, "netInflow": -5.4, "limitUpCount": 1, "streakDays": 1, "bias60": -0.8 }
+  ],
+  "ladder": [
+    { "height": "5板", "stock": "示例科技", "code": "000001", "tier": 5, "sector": "机器人" },
+    { "height": "3板", "stock": "示例智能", "code": "000002", "tier": 3, "sector": "机器人" },
+    { "height": "2板", "stock": "示例电子", "code": "000003", "tier": 2, "sector": "算力" }
+  ],
+  "history": {
+    "dates": ["12-01", "12-02", "12-03", "12-04"],
+    "temps": [45, 38, 12, 30],
+    "limitUp": [60, 55, 38, 64],
+    "turnover": [21000, 20500, 19800, 21300],
+    "limitUpMa20": 50,
+    "turnoverMa20": 19800
+  }
+}

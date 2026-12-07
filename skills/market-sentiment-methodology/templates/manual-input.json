@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "date": "2026-12-07",
+    "source": "manual",
+    "note": "手工填数模板。从行情软件抄 6 个数字就能跑通；能填的填，填不了的留 null。",
+    "prevTemp": null,
+    "missing": []
+  },
+  "breadth": {
+    "advance": null,
+    "decline": null,
+    "flat": null,
+    "medianChange": null
+  },
+  "limits": {
+    "limitUp": null,
+    "limitDown": null,
+    "brokenLimit": null,
+    "bigDropCount": null,
+    "maxBoard": null,
+    "boardDistribution": null,
+    "promotion2to3": null
+  },
+  "volume": {
+    "turnover": null,
+    "turnoverPrev": null,
+    "turnoverMa20": null
+  },
+  "funds": {
+    "mainNetInflow": null,
+    "northNetInflow": null
+  },
+  "indices": [],
+  "sectors": [],
+  "ladder": [],
+  "history": {
+    "dates": [],
+    "temps": [],
+    "limitUp": [],
+    "turnover": [],
+    "limitUpMa20": null,
+    "turnoverMa20": null,
+    "prevBoardDistribution": null
+  }
+}
