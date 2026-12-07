@@ -4,8 +4,7 @@
  * 克隆模板后从这里开始定制：
  *   - 改站点名 / 导出文件名前缀 / 免责声明
  *   - 增删顶栏外部链接（nav.externalLinks）
- *   - 用 nav.outlookLink 配置"本月展望"跳转地址（设为 null 隐藏该入口）
- *   - 用 features 开关 AI 投顾、事件日历、周报模块
+ *   - 用 features 开关 AI 投顾、今日事件、本周复盘模块
  *
  * 该文件可被客户端组件直接 import（纯数据，无服务端依赖）。
  */
@@ -29,15 +28,13 @@ export interface DashboardConfig {
   nav: {
     /** 顶栏右侧外部链接（新窗口打开） */
     externalLinks: NavExternalLink[];
-    /** "本月展望"入口跳转地址；null 表示隐藏该入口与 outlook 视图 */
-    outlookLink: string | null;
   };
   features: {
     /** AI 投顾助手（入口卡片 + 人设对话，需配置 LLM 环境变量） */
     aiAdvisor: boolean;
-    /** 事件日历页（读取 public/daily-events/*.json） */
+    /** 今日事件视图（读取 data/events/*.json） */
     eventsCalendar: boolean;
-    /** 周报视图（由日报数据自动聚合生成） */
+    /** 本周复盘视图（由本周日报自动聚合） */
     weeklyReports: boolean;
   };
 }
@@ -54,7 +51,6 @@ export const dashboardConfig: DashboardConfig = {
     externalLinks: [
       { label: '今日头条', href: 'https://www.cls.cn/depth?id=1000' },
     ],
-    outlookLink: null,
   },
   features: {
     aiAdvisor: true,

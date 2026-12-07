@@ -43,18 +43,20 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 日期格式归一化：兼容 YYYY-MM-DD 与 YYYYMMDD（数据文件按 YYYYMMDD 命名）
-    const date = rawDate.replace(/-/g, '');
+    // 日期格式归一化为 YYYY-MM-DD（兼容调用方传 YYYYMMDD）
+    const date = rawDate.includes('-')
+      ? rawDate
+      : `${rawDate.slice(0, 4)}-${rawDate.slice(4, 6)}-${rawDate.slice(6, 8)}`;
 
-    // 读取每日事件数据文件
-    const filePath = path.join(process.cwd(), 'public', 'daily-events', `${date}.json`);
+    // 读取每日事件数据文件（与页面共用 data/events 目录约定）
+    const filePath = path.join(process.cwd(), 'data', 'events', `${date}.json`);
 
     try {
       const fileContent = await fs.readFile(filePath, 'utf-8');
       const data = JSON.parse(fileContent);
 
-      // 兼容新旧数据格式
-      const events = data.events || [];
+      // 兼容两种约定：裸数组，或 { events: [...] }
+      const events = Array.isArray(data) ? data : data.events || [];
       const sources = data.sources || [...new Set(events.map((e: { source_media?: string }) => e.source_media).filter(Boolean))];
 
       return NextResponse.json({

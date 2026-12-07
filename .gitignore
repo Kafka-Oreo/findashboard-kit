@@ -71,3 +71,11 @@ Desktop.ini
 # ===== 平台遗留 =====
 .coze-logs
 .codegraph/
+
+# ===== 使用者自己的数据（默认不入库，避免误把行情内容提交到公开仓库）=====
+# 想版本化自己的数据时，删掉下面两行即可
+data/reports/*.json
+data/events/*.json
+
+# ===== 运行时抓取缓存（由 API 路由写入 public/，不入库）=====
+public/**/*.json

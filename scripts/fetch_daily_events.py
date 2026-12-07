@@ -18,7 +18,7 @@
     "event_level": "市场级 / 行业级 / 公司级"
   }
 
-输出文件：public/daily-events/{YYYYMMDD}.json
+输出文件：data/events/{YYYY-MM-DD}.json
 
 使用方式：
   python3 scripts/fetch_daily_events.py [YYYYMMDD]
@@ -599,11 +599,12 @@ def save_events(
     """
     output_dir = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-        "public", "daily-events"
+        "data", "events"
     )
     os.makedirs(output_dir, exist_ok=True)
 
-    output_file = os.path.join(output_dir, f"{target_date}.json")
+    iso_date = f"{target_date[:4]}-{target_date[4:6]}-{target_date[6:]}"
+    output_file = os.path.join(output_dir, f"{iso_date}.json")
 
     # 全部数据源失败：不写入文件（前端按无数据/失败处理）
     if data_status == "failed":
@@ -616,7 +617,7 @@ def save_events(
 
     # 保存为项目已有格式（兼容现有 API），并附加数据状态字段
     output_data = {
-        "date": target_date,
+        "date": iso_date,
         "events": events,
         "sources": list(set(ev["source_media"] for ev in events)),
         "data_status": data_status,

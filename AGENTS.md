@@ -13,7 +13,9 @@
 ## 目录结构
 
 ```
-├── public/                 # 静态资源与数据 JSON（看板数据落盘点）
+├── data/                   # ★ 使用者数据：reports/ 与 events/，按「当天」一份 JSON
+├── docs/data-contract.md   # ★ 数据契约（字段表 / 示例 / 常见错误）
+├── public/                 # 仅图标与人设头像（不含行情数据）
 ├── scripts/                # Python 数据采集管线（可选，akshare 系）
 ├── skills/                 # AI 人设 Skill 包（SKILL.md + methodology + style + workflows）
 ├── src/
@@ -22,7 +24,7 @@
 │   ├── config/
 │   │   └── dashboard.config.ts   # 站点级配置（模块开关/站点信息/导航链接）
 │   ├── hooks/              # 自定义 Hooks
-│   ├── lib/                # 数据层（types / reports / llm / wind / db）
+│   ├── lib/                # 数据层（data/report-store 读取 / types / llm / wind / db）
 │   └── instrumentation.ts  # 可选事件调度器（ENABLE_EVENTS_SCHEDULER=1 启用）
 ├── DESIGN.md               # 设计系统（design tokens / 布局规则 / 禁忌清单）
 ├── next.config.ts
@@ -53,11 +55,14 @@
 
 ## 数据层规范
 
-- **看板数据双模式**：
-  - 模式 A（默认）：静态 JSON 落盘 `public/`，API 路由读文件。改数据不动代码。
-  - 模式 B（可选）：`scripts/` 下 Python 脚本采集（akshare），cron 或内置调度器更新。
-- **新增日报**：复制 `src/lib/reports/` 下任意日期文件 → 改数据 → 在 `index.ts` 注册。
-  数据结构以 `src/lib/types.ts` 的 `ReportData` 为唯一契约。
+- **页面只呈现「今天」**：没有日期选择、历史归档、月报周报入口。任何"加回日期切换"的改动
+  都与模板定位冲突，需先确认需求。
+- **数据入口唯一**：服务端由 `src/lib/data/report-store.ts` 读 `data/reports/YYYY-MM-DD.json`
+  与 `data/events/YYYY-MM-DD.json`；页面组件不得直接 `fs` 读文件或 import 静态数据。
+- **契约**：以 `src/lib/types.ts` 的 `ReportData` 为准，并同步更新 `docs/data-contract.md`。
+  读取失败必须返回 issues 交给 `EmptyState` 呈现，不允许抛错白屏。
+- **时区**：一律用 `src/lib/date.ts` 的 `todayInShanghai()`，禁止 `new Date().toISOString()` 切片。
+- **周报**：由 `src/lib/data/weekly.ts` 从本周日报聚合，不写单独的周报 JSON。
 - **站点级定制**：模块开关、站点名、导航链接集中在 `src/config/dashboard.config.ts`，
   不要在组件里散落硬编码。
 

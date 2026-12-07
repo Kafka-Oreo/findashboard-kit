@@ -20,6 +20,11 @@ const execAsync = promisify(exec);
 const CRON_EXPRESSION = '0 18 * * *'; // 每天 18:00
 const TIMEZONE = 'Asia/Shanghai';
 
+/** YYYYMMDD → YYYY-MM-DD（脚本参数用紧凑格式，落盘用可读格式） */
+function toIsoDate(compact: string): string {
+  return compact.length === 8 ? `${compact.slice(0, 4)}-${compact.slice(4, 6)}-${compact.slice(6, 8)}` : compact;
+}
+
 interface FetchResult {
   date: string;
   count: number;
@@ -171,7 +176,7 @@ class DailyEventsScheduler {
    * 检查今日数据是否 verified
    */
   private isTodayVerified(dateStr: string): boolean {
-    const filePath = path.join(process.cwd(), 'public', 'daily-events', `${dateStr}.json`);
+    const filePath = path.join(process.cwd(), 'data', 'events', `${toIsoDate(dateStr)}.json`);
     try {
       if (!fs.existsSync(filePath)) return false;
       const raw = fs.readFileSync(filePath, 'utf-8');
