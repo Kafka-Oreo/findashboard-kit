@@ -741,9 +741,10 @@ export function resolveTemperature(
     }
 
     const meta = metaOfV2(result.level);
+    // 保留 1 位小数，与 score.py 的 round1 对齐；不取整，否则与 tipHtml 里的数字不一致
     return {
-      score: Math.round(result.score),
-      label: `${Math.round(result.score)}° ${result.level}`,
+      score: result.score,
+      label: `${result.score}° ${result.level}`,
       tipClass: meta.tipClass,
       tipIcon: meta.tipIcon,
       tipHtml: manual?.tipHtml

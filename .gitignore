@@ -83,3 +83,6 @@ public/**/*.json
 # 方法论包的本地采集缓存（逐日累积，不入库）
 skills/market-sentiment-methodology/data/limit-cache.json
 skills/market-sentiment-methodology/data/backtest-result.json
+
+# WorkBuddy 本地记忆与会话数据（不入库）
+.workbuddy/

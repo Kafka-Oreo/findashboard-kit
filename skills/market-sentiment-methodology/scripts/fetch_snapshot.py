@@ -366,13 +366,23 @@ def is_rate_limited(exc: Exception) -> bool:
 
 def build_snapshot(ak: Any, date: str, history: dict | None) -> tuple[dict, list[str]]:
     missing: list[str] = []
-    em_blocked = {"flag": False}
+    # 东方财富限流计数：连续限流达到阈值才彻底放弃，避免一次失败就丢掉后面所有接口。
+    # 实测 spot（stock_zh_a_spot_em）最易限流——它一次拉全市场 5000+ 股。
+    em_state = {"consecutive": 0, "blocked": False}
+    EM_GIVE_UP_AFTER = 2
 
     def attempt(field: str, fn: Callable[[], Any], em: bool = True) -> Any:
-        """取一个字段。东方财富接口一旦限流，后续 EM 调用全部跳过，避免延长封禁。"""
-        if em and em_blocked["flag"]:
-            missing.append(f"{field}（已触发东方财富限流，跳过）")
+        """取一个字段。
+
+        东方财富接口限流后的策略：
+        1. 首次限流 → 冷却 RETRY_BACKOFF_SECONDS 后重试一次
+        2. 仍限流 → 记一次连续失败，**继续尝试后续接口**（限流常按接口计，不是一次全封）
+        3. 连续失败达 EM_GIVE_UP_AFTER 次 → 彻底跳过剩余 EM 接口，避免延长封禁
+        """
+        if em and em_state["blocked"]:
+            missing.append(f"{field}（东方财富连续限流，已跳过）")
             return None
+
         for retry in range(2):
             try:
                 value = fn()
@@ -381,23 +391,38 @@ def build_snapshot(ak: Any, date: str, history: dict | None) -> tuple[dict, list
                     if retry == 0:
                         time.sleep(RETRY_BACKOFF_SECONDS)
                         continue
-                    em_blocked["flag"] = True
-                    missing.append(f"{field}（触发东方财富限流，已停止后续 EM 调用）")
+                    em_state["consecutive"] += 1
+                    if em_state["consecutive"] >= EM_GIVE_UP_AFTER:
+                        em_state["blocked"] = True
+                        missing.append(
+                            f"{field}（东方财富连续限流 {em_state['consecutive']} 次，已停止后续 EM 调用）"
+                        )
+                    else:
+                        missing.append(
+                            f"{field}（触发东方财富限流，冷却后继续尝试其他接口）"
+                        )
                 else:
                     missing.append(f"{field}（{type(exc).__name__}: {exc}）")
                 return None
             if value is None:
                 missing.append(f"{field}（接口返回空）")
                 return None
+            # 成功一次即清零连续计数
+            if em:
+                em_state["consecutive"] = 0
             return value
         return None
 
+    # 取数顺序按「重要性 × 抗限流能力」排：
+    #   1. breadth 非 EM 接口，最稳，且是广度因子的主来源
+    #   2. 涨跌停三池 —— 温度的涨停/炸板/连板因子都靠它，不可替代
+    #   3. 指数 —— 均线偏离与成交额
+    #   4. 板块 —— 主线识别
+    #   5. spot 最后 —— 一次拉全市场 5000+ 股，最易限流，且只用于补中位数涨幅与大面股
     breadth = attempt("breadth", lambda: fetch_breadth(ak, date), em=False)
-    spot = attempt("spot", lambda: fetch_spot(ak))
     limit_up = attempt("limits.limitUp", lambda: fetch_limit_up_pool(ak, date))
     limit_down = attempt("limits.limitDown", lambda: fetch_pool_count(ak, date, "stock_zt_pool_dtgc_em"))
     broken = attempt("limits.brokenLimit", lambda: fetch_pool_count(ak, date, "stock_zt_pool_zbgc_em"))
-    market_flow = attempt("funds.mainNetInflow", lambda: fetch_market_fund_flow(ak))
 
     indices: list[dict] = []
     for name, symbol in INDICES:
@@ -407,6 +432,10 @@ def build_snapshot(ak: Any, date: str, history: dict | None) -> tuple[dict, list
 
     sector_limit_up = (limit_up or {}).get("sectorLimitUp", {})
     sectors = attempt("sectors", lambda: fetch_sectors(ak, sector_limit_up))
+    market_flow = attempt("funds.mainNetInflow", lambda: fetch_market_fund_flow(ak))
+
+    # spot 放最后：它最易限流，前面已被限流时这里会直接跳过，不影响核心因子
+    spot = attempt("spot", lambda: fetch_spot(ak))
 
     warnings: list[str] = []
 
